@@ -1,8 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
         android:label="بترولي"
-        android:icon="@mipmap/petroli_launcher"
-        android:roundIcon="@mipmap/petroli_launcher"
+        android:icon="@drawable/petroli_icon_final"
+        android:roundIcon="@drawable/petroli_icon_final"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false"
         android:allowBackup="false">
