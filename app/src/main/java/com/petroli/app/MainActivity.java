@@ -1,6 +1,7 @@
 package com.petroli.app;
 
 import android.app.Activity;
+import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
@@ -14,6 +15,7 @@ import android.content.Context;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
 import java.nio.charset.StandardCharsets;
+import java.util.Calendar;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -37,6 +39,10 @@ public class MainActivity extends Activity {
             @JavascriptInterface public void printReport(String html) {
                 runOnUiThread(() -> printHtmlReport(html));
             }
+            @JavascriptInterface public void pickDate(String field, String currentValue) {
+                if (!"from".equals(field) && !"to".equals(field)) return;
+                runOnUiThread(() -> showDatePicker(field, currentValue));
+            }
         }, "PetroliAndroid");
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
@@ -47,6 +53,23 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+
+    private void showDatePicker(String field, String currentValue) {
+        Calendar cal = Calendar.getInstance();
+        try {
+            if (currentValue != null && currentValue.matches("\\d{4}-\\d{2}-\\d{2}")) {
+                String[] parts = currentValue.split("-");
+                cal.set(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]) - 1, Integer.parseInt(parts[2]));
+            }
+        } catch (Exception ignored) { }
+        DatePickerDialog dialog = new DatePickerDialog(this, (picker, year, month, day) -> {
+            String value = String.format(java.util.Locale.US, "%04d-%02d-%02d", year, month + 1, day);
+            String safeField = "from".equals(field) ? "from" : "to";
+            web.evaluateJavascript("window.setPickedDate('" + safeField + "','" + value + "')", null);
+        }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH));
+        dialog.show();
     }
 
     private void printHtmlReport(String html) {

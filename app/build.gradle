@@ -11,8 +11,24 @@ android {
         applicationId 'com.petroli.app'
         minSdk 23
         targetSdk 28
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
+    }
+
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('PETROLI_KEYSTORE_PATH') ?: 'release.keystore')
+            storePassword System.getenv('PETROLI_KEYSTORE_PASSWORD') ?: ''
+            keyAlias System.getenv('PETROLI_KEY_ALIAS') ?: ''
+            keyPassword System.getenv('PETROLI_KEY_PASSWORD') ?: ''
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
     }
 }
 
