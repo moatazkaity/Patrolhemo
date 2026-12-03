@@ -7,8 +7,8 @@
         android:usesCleartextTraffic="false"
         android:allowBackup="false">
         <activity
-            android:icon="@mipmap/petroli_launcher"
             android:name=".MainActivity"
+            android:icon="@mipmap/petroli_launcher"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
