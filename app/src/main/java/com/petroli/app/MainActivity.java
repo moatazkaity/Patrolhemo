@@ -1,15 +1,14 @@
 package com.petroli.app;
 
 import android.app.Activity;
-import android.app.DatePickerDialog;
-import android.os.Bundle;
-import android.os.Build;
+import android.graphics.Color;
+import android.graphics.Rect;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
-import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.graphics.Color;
+import android.app.DatePickerDialog;
+import android.os.Bundle;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -17,6 +16,7 @@ import android.webkit.ValueCallback;
 import android.content.Intent;
 import android.net.Uri;
 import android.webkit.JavascriptInterface;
+import android.util.Base64;
 import android.content.Context;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
@@ -29,21 +29,45 @@ public class MainActivity extends Activity {
     private static final int PICK_FILE = 123;
     private static final int SAVE_FILE = 124;
     private String pendingBackup;
-
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        // Draw the window edge-to-edge, then keep the WebView inside the safe area.
         Window window = getWindow();
-        window.setStatusBarColor(Color.rgb(11, 23, 20));
-        window.setNavigationBarColor(Color.rgb(11, 23, 20));
-        if (Build.VERSION.SDK_INT >= 29) {
-            window.setNavigationBarContrastEnforced(false);
-            window.setStatusBarContrastEnforced(false);
-        }
+        window.setStatusBarColor(Color.TRANSPARENT);
+        window.setNavigationBarColor(Color.TRANSPARENT);
+        window.getDecorView().setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
+            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+        );
 
         FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.rgb(11, 23, 20));
         web = new WebView(this);
-        web.setLayoutParams(new FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        web.setBackgroundColor(Color.rgb(11, 23, 20));
+        FrameLayout.LayoutParams webParams = new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        );
+        root.addView(web, webParams);
+        root.setOnApplyWindowInsetsListener((view, insets) -> {
+            int left, top, right, bottom;
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets bars = insets.getInsets(
+                    WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()
+                );
+                left = bars.left; top = bars.top; right = bars.right; bottom = bars.bottom;
+            } else {
+                left = insets.getSystemWindowInsetLeft();
+                top = insets.getSystemWindowInsetTop();
+                right = insets.getSystemWindowInsetRight();
+                bottom = insets.getSystemWindowInsetBottom();
+            }
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) web.getLayoutParams();
+            lp.setMargins(left, top, right, bottom);
+            web.setLayoutParams(lp);
+            return insets;
+        });
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(true);
@@ -69,23 +93,11 @@ public class MainActivity extends Activity {
                 Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT); i.addCategory(Intent.CATEGORY_OPENABLE); i.setType("application/json"); startActivityForResult(i,PICK_FILE); return true;
             }
         });
-
-        if (Build.VERSION.SDK_INT >= 35) {
-            // Android 15 enforces edge-to-edge for apps targeting API 35.
-            // Apply system-bar insets to the WebView so content stays in the safe area.
-            window.setDecorFitsSystemWindows(false);
-            web.setOnApplyWindowInsetsListener((view, insets) -> {
-                android.graphics.Insets bars = insets.getInsets(
-                    WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                return insets;
-            });
-        }
-        root.addView(web);
         setContentView(root);
-        if (Build.VERSION.SDK_INT >= 35) root.requestApplyInsets();
+        root.requestApplyInsets();
         web.loadUrl("file:///android_asset/index.html");
     }
+
 
     private void showDatePicker(String field, String currentValue) {
         Calendar cal = Calendar.getInstance();
