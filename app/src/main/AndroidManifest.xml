@@ -1,12 +1,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
         android:label="بترولي"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher"
+        android:icon="@mipmap/petroli_launcher"
+        android:roundIcon="@mipmap/petroli_launcher"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false"
         android:allowBackup="false">
         <activity
+            android:icon="@mipmap/petroli_launcher"
             android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
